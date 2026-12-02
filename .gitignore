@@ -1,0 +1,6 @@
+# Each test run's repo/ folder is a git worktree of another local project,
+# which tracks that code itself; this repo keeps only the test docs and tools.
+**/repo/
+
+# Windows folder metadata
+desktop.ini
