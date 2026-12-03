@@ -25,6 +25,11 @@ differs by one character matches no revision; test the revision's own file, or
 pass -Revision to name the revision yourself. Publishing again updates the runs
 by test ID; a run an admin left out on the review page stays left out.
 
+The version (-Version without its "v", e.g. 3.1) is sent with the runs and
+labels that revision. Approving it makes it the listing's version, the one the
+site and the mdstore CLI show; publishing to the live revision changes it at
+once. A version lower than the live one is refused.
+
 The post's slug comes from <prompt-folder>\publish.json: { "slug": "..." }.
 
 Only admins can publish. The script signs in to the site's Supabase project with
@@ -40,7 +45,8 @@ your admin account and sends the session's access token. Set:
 The prompt's folder in mdstore-tests, e.g. visual-identity-aligner-prompt.
 
 .PARAMETER Version
-The tested version, as its folder under tests\ is named, e.g. v3.1.
+The tested version, as its folder under tests\ is named, e.g. v3.1: one to
+three numbers without leading zeros. It becomes the listing's version.
 
 .PARAMETER Revision
 Optional. The revision number to publish to, instead of matching the snapshot.
@@ -58,7 +64,7 @@ param(
     [string]$Prompt,
 
     [Parameter(Mandatory)]
-    [ValidatePattern('^v\d+(\.\d+)*$')]
+    [ValidatePattern('^v(0|[1-9]\d{0,5})(\.(0|[1-9]\d{0,5})){0,2}$')]
     [string]$Version,
 
     [ValidateRange(1, [int]::MaxValue)]
@@ -271,7 +277,7 @@ try {
     throw "Couldn't sign in as $email at $supabase_url`: $($_.ErrorDetails.Message ?? $_.Exception.Message)"
 }
 
-$body = [ordered]@{ slug = $slug; runs = $runs }
+$body = [ordered]@{ slug = $slug; version = $Version.Substring(1); runs = $runs }
 if ($Revision) { $body.revision = $Revision } else { $body.sha256 = $sha256 }
 
 try {
@@ -284,7 +290,8 @@ try {
 }
 
 Write-Output ''
-Write-Output ("Published to revision {0} of {1}{2}: {3} added, {4} updated." -f `
-    $result.revision_number, $slug, $(if ($result.is_live) { ' (live)' } else { ' (under review)' }), `
+Write-Output ("Published to revision {0} of {1} as version {2}{3}: {4} added, {5} updated." -f `
+    $result.revision_number, $slug, $result.version, `
+    $(if ($result.is_live) { ' (live: the listing shows this version now)' } else { ' (under review: approving publishes this version)' }), `
     $result.inserted, $result.updated)
 Write-Output "Check them in the review's Tests tab: $api_url/en/prompts/$slug/review?tab=tests"
