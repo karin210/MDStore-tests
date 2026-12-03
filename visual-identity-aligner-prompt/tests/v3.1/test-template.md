@@ -74,7 +74,7 @@ Source: _pending_ (<the agent's session file or transcript for the run, and its 
 
 ### Evaluation
 
-Scale: 0 to 2 per criterion, `n/a` if not applicable. Critical criteria are scored only 0 or 2.
+Scale: 0 to 2 per criterion, `n/a` if not applicable.
 
 #### Wizard
 
